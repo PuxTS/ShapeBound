@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class InputReader : MonoBehaviour, PlayerControl.IPlayerActions
+public class InputReader : MonoBehaviour, PlayerControl.IPlayerActions, PlayerControl.IMenuActions
 {
     private PlayerControl inputActions;
 
@@ -16,6 +16,7 @@ public class InputReader : MonoBehaviour, PlayerControl.IPlayerActions
     public event Action OnResetSpinEvent;
     public event Action<int> OnShapeShiftEvent; // 1 = Circle, 2 = Box, 3 = Spike
     public event Action OnToggleCameraEvent;   // Fired when SwitchCam is pressed
+    public event Action OnMenuEvent;
 
     public Vector2 AimScreenPosition { get; private set; }
     public float SpinInput { get; private set; }
@@ -27,8 +28,10 @@ public class InputReader : MonoBehaviour, PlayerControl.IPlayerActions
         {
             inputActions = new PlayerControl();
             inputActions.Player.SetCallbacks(this);
+            inputActions.Menu.SetCallbacks(this);
         }
         inputActions.Player.Enable();
+        inputActions.Menu.Enable();
     }
 
     private void OnDisable()
@@ -36,7 +39,16 @@ public class InputReader : MonoBehaviour, PlayerControl.IPlayerActions
         if (inputActions != null)
         {
             inputActions.Player.Disable();
+            inputActions.Menu.Disable();
         }
+    }
+
+    public void SetGameplayInputEnabled(bool enabled)
+    {
+        if (enabled)
+            inputActions?.Player.Enable();
+        else
+            inputActions?.Player.Disable();
     }
 
     // --- Interface Callbacks ---
@@ -93,5 +105,10 @@ public class InputReader : MonoBehaviour, PlayerControl.IPlayerActions
     public void OnSwitchCam(InputAction.CallbackContext context)
     {
         if (context.started) OnToggleCameraEvent?.Invoke();
+    }
+
+    public void OnMenu(InputAction.CallbackContext context)
+    {
+        if (context.started) OnMenuEvent?.Invoke();
     }
 }

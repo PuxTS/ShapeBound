@@ -1,9 +1,20 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 [System.Serializable]
 public class PlayerData
 {
     public List<ShapeForm> unlockedForms = new List<ShapeForm>();
+
+    public Vector2 position;
+    public bool hasSavedPosition;
+    public int sceneIndex = -1;
+    public float playTime; // seconds
+    public float finishTime;
+    public float bestTime;
+    public bool hasBestTime;
+    public bool hasCompletedGame;
+    public int completedSceneIndex = -1;
 
     public bool IsUnlocked(ShapeForm form)
     {

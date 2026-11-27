@@ -33,6 +33,20 @@ public class SceneTransitionTrigger : MonoBehaviour
             ? SceneManager.LoadSceneAsync(buildIndex)
             : SceneManager.LoadSceneAsync(sceneName);
 
-        if (operation == null) hasTriggered = false;
+        if (operation == null)
+        {
+            hasTriggered = false;
+            return;
+        }
+
+        PlayerData_Manager manager = PlayerData_Manager.Instance;
+        if (manager == null)
+        {
+            Debug.LogError("[SceneTransitionTrigger] No PlayerData_Manager found to save completion.", this);
+            return;
+        }
+
+        manager.RecordCompletionTime();
+        operation.completed += _ => manager.SaveGame();
     }
 }

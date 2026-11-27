@@ -68,6 +68,9 @@ TagManager:
   - name: Text
     uniqueID: 1877095587
     locked: 0
+  - name: UI
+    uniqueID: 3612210301
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []

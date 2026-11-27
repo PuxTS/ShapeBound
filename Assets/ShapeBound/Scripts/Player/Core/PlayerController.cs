@@ -57,6 +57,13 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         formHandler.InitializeStartingForm();
+
+        if (PlayerData_Manager.Instance != null &&
+            PlayerData_Manager.Instance.PlayerData.hasSavedPosition)
+        {
+            GetComponent<Rigidbody2D>().position =
+                PlayerData_Manager.Instance.PlayerData.position;
+        }
     }
 
     private void OnEnable()
@@ -90,6 +97,12 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         if (formHandler.CurrentFormData == null) return;
+
+        if (PlayerData_Manager.Instance != null)
+        {
+            PlayerData_Manager.Instance.SetPosition(
+                GetComponent<Rigidbody2D>().position);
+        }
 
         spin.Tick();
         visuals.Tick();

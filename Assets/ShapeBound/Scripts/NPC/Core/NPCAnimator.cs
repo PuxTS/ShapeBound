@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 public enum NPCAnimState { Appear, Idle, Talking, Disappear }
 
@@ -25,6 +26,7 @@ public class NPCAnimator : MonoBehaviour
 
     private string currentPlayedState = "";
     private bool isLockedInSequence = false;
+    private readonly HashSet<string> missingStatesLogged = new HashSet<string>();
 
     private void Awake()
     {
@@ -36,7 +38,7 @@ public class NPCAnimator : MonoBehaviour
 
     private void Update()
     {
-        if (isLockedInSequence || animator == null) return;
+        if (isLockedInSequence || animator == null || !animator.isActiveAndEnabled) return;
 
         PlayCurrentState();
     }
@@ -89,12 +91,15 @@ public class NPCAnimator : MonoBehaviour
 
     private void PlayForcedState(string stateName)
     {
-        if (animator == null || string.IsNullOrEmpty(stateName)) return;
+        if (animator == null || !animator.isActiveAndEnabled || string.IsNullOrEmpty(stateName)) return;
 
         int hash = Animator.StringToHash(stateName);
         if (!animator.HasState(0, hash))
         {
-            Debug.LogWarning($"[NPCAnimator] State '{stateName}' not found in the Animator Controller on {animator.gameObject.name}", this);
+            if (missingStatesLogged.Add(stateName))
+            {
+                Debug.LogWarning($"[NPCAnimator] State '{stateName}' not found in the Animator Controller on {animator.gameObject.name}", this);
+            }
             return;
         }
 
