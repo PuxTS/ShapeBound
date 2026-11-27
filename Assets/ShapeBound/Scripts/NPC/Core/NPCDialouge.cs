@@ -8,8 +8,8 @@ public class NPCDialogue : MonoBehaviour
     [SerializeField] private TMP_Text sharedTextComponent;
 
     [Header("Child Objects & Animator")]
-    [SerializeField] private GameObject npcObject; 
-    [SerializeField] private GameObject signObject; 
+    [SerializeField] private GameObject npcObject;
+    [SerializeField] private GameObject signObject;
     [SerializeField] private NPCAnimator npcAnimator;
 
     [Header("Dialogue Data")]
@@ -30,7 +30,6 @@ public class NPCDialogue : MonoBehaviour
 
     private bool hasRevealedNpc = false;
     private bool hasReachedHideZone = false;
-    private bool isDisappearing = false;
 
     private void Awake()
     {
@@ -67,6 +66,18 @@ public class NPCDialogue : MonoBehaviour
         CameraZone.OnZoneEntered -= HandleZoneEntered;
     }
 
+    // True only if the player already had this reward BEFORE this NPC gave it
+    // (e.g. loaded from a save). Once this NPC grants it, this returns false,
+    // so the NPC stays until the hide zone is reached.
+    private bool IsRewardAlreadyOwned()
+    {
+        if (npcDialogueData == null) return false;
+        if (!npcDialogueData.GivesFormReward || !grantRewardOnlyOnce || hasGrantedReward) return false;
+
+        PlayerData_Manager manager = PlayerData_Manager.Instance;
+        return manager != null && manager.PlayerData.IsUnlocked(npcDialogueData.FormToUnlock);
+    }
+
     private void HandleZoneEntered(string zoneName)
     {
         if (npcDialogueData == null) return;
@@ -76,7 +87,15 @@ public class NPCDialogue : MonoBehaviour
             if (!hasRevealedNpc && npcObject != null)
             {
                 hasRevealedNpc = true;
-                if (npcObject != null) npcObject.SetActive(true);
+
+                // Reward already owned from before: skip the appear animation, show sign
+                if (IsRewardAlreadyOwned())
+                {
+                    EvaluateState();
+                    return;
+                }
+
+                npcObject.SetActive(true);
                 if (signObject != null) signObject.SetActive(false);
 
                 if (npcAnimator != null)
@@ -100,17 +119,7 @@ public class NPCDialogue : MonoBehaviour
     {
         if (npcDialogueData == null) return;
 
-        bool isFormUnlocked = false;
-        if (npcDialogueData.GivesFormReward && grantRewardOnlyOnce)
-        {
-            PlayerData_Manager manager = PlayerData_Manager.Instance;
-            if (manager != null && manager.PlayerData.IsUnlocked(npcDialogueData.FormToUnlock))
-            {
-                isFormUnlocked = true;
-            }
-        }
-
-        if (hasReachedHideZone || isFormUnlocked)
+        if (hasReachedHideZone || IsRewardAlreadyOwned())
         {
             ActivateSignMode();
         }
@@ -136,7 +145,7 @@ public class NPCDialogue : MonoBehaviour
         isUsingSign = false;
         if (npcObject != null) npcObject.SetActive(true);
         if (signObject != null) signObject.SetActive(false);
-        if (npcAnimator != null && !isDisappearing) npcAnimator.SetState(NPCAnimState.Idle);
+        if (npcAnimator != null) npcAnimator.SetState(NPCAnimState.Idle);
     }
 
     private void DeactivateAll()
@@ -174,7 +183,7 @@ public class NPCDialogue : MonoBehaviour
 
     private void HandleInteract()
     {
-        if (!isPlayerInRange || !isDialogueActive || npcDialogueData == null || isDisappearing) return;
+        if (!isPlayerInRange || !isDialogueActive || npcDialogueData == null) return;
 
         string[] activeLines = isUsingSign ? npcDialogueData.SignLines : npcDialogueData.NpcLines;
         if (activeLines == null || activeLines.Length == 0) return;
@@ -205,19 +214,7 @@ public class NPCDialogue : MonoBehaviour
                 {
                     playerInTrigger.SwitchForm(npcDialogueData.FormToUnlock);
                 }
-
-                hasReachedHideZone = true;
-                isDisappearing = true;
-                ResetDialogueState();
-
-                if (npcAnimator != null)
-                {
-                    npcAnimator.PlayDisappearSequence(() => {
-                        isDisappearing = false;
-                        ActivateSignMode();
-                    });
-                }
-                return;
+                // NPC stays visible. It only becomes a sign when the hide zone is reached.
             }
         }
 
@@ -226,8 +223,10 @@ public class NPCDialogue : MonoBehaviour
 
     private void ShowDialogueUI()
     {
+        if (npcDialogueData == null) return;
+
         string[] activeLines = isUsingSign ? npcDialogueData.SignLines : npcDialogueData.NpcLines;
-        if (npcDialogueData == null || activeLines == null || activeLines.Length == 0) return;
+        if (activeLines == null || activeLines.Length == 0) return;
 
         isDialogueActive = true;
         if (textPopupContainer != null) textPopupContainer.SetActive(true);
@@ -236,12 +235,14 @@ public class NPCDialogue : MonoBehaviour
         {
             npcAnimator.SetState(NPCAnimState.Talking);
         }
-        
+
         UpdateDialogueText();
     }
 
     private void UpdateDialogueText()
     {
+        if (npcDialogueData == null) return;
+
         string[] activeLines = isUsingSign ? npcDialogueData.SignLines : npcDialogueData.NpcLines;
         if (sharedTextComponent != null && activeLines != null && currentDialogueIndex < activeLines.Length)
         {
@@ -259,7 +260,7 @@ public class NPCDialogue : MonoBehaviour
             textPopupContainer.SetActive(false);
         }
 
-        if (!isUsingSign && npcAnimator != null && !isDisappearing)
+        if (!isUsingSign && npcAnimator != null)
         {
             npcAnimator.SetState(NPCAnimState.Idle);
         }

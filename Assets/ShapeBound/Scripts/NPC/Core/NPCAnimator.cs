@@ -16,6 +16,10 @@ public class NPCAnimator : MonoBehaviour
 
     [Header("Timing")]
     [SerializeField] private float crossFadeTime = 0.1f;
+    [Tooltip("Set this to the length of your Appear clip in seconds.")]
+    [SerializeField] private float appearDuration = 1f;
+    [Tooltip("Set this to the length of your Disappear clip in seconds.")]
+    [SerializeField] private float disappearDuration = 1f;
 
     [field: SerializeField] public NPCAnimState State { get; private set; } = NPCAnimState.Idle;
 
@@ -45,12 +49,12 @@ public class NPCAnimator : MonoBehaviour
 
     public void PlayAppearSequence(System.Action onComplete = null)
     {
-        StartCoroutine(RunSequence(NPCAnimState.Appear, appearState, 0.5f, NPCAnimState.Idle, onComplete));
+        StartCoroutine(RunSequence(NPCAnimState.Appear, appearState, appearDuration, NPCAnimState.Idle, onComplete));
     }
 
     public void PlayDisappearSequence(System.Action onComplete = null)
     {
-        StartCoroutine(RunSequence(NPCAnimState.Disappear, disappearState, 0.5f, NPCAnimState.Idle, onComplete));
+        StartCoroutine(RunSequence(NPCAnimState.Disappear, disappearState, disappearDuration, NPCAnimState.Idle, onComplete));
     }
 
     private IEnumerator RunSequence(NPCAnimState targetEnumState, string stateName, float duration, NPCAnimState nextEnumState, System.Action onComplete)
@@ -88,7 +92,11 @@ public class NPCAnimator : MonoBehaviour
         if (animator == null || string.IsNullOrEmpty(stateName)) return;
 
         int hash = Animator.StringToHash(stateName);
-        if (!animator.HasState(0, hash)) return;
+        if (!animator.HasState(0, hash))
+        {
+            Debug.LogWarning($"[NPCAnimator] State '{stateName}' not found in the Animator Controller on {animator.gameObject.name}", this);
+            return;
+        }
 
         if (stateName == currentPlayedState) return;
 
