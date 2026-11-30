@@ -43,7 +43,7 @@ public class SceneLoader : MonoBehaviour
             SaveSystem.Save(newPlayerData, newGameSceneIndex);
         }
 
-        SceneManager.LoadSceneAsync(newGameSceneIndex);
+        SceneTransition.LoadScene(newGameSceneIndex);
     }
 
     public void ContinueGame()
@@ -97,9 +97,7 @@ public class SceneLoader : MonoBehaviour
         if (savedSceneIndex == SceneManager.GetActiveScene().buildIndex)
             Debug.Log($"[SceneLoader] Continue is reloading the current scene: {scenePath}", this);
 
-        AsyncOperation operation = SceneManager.LoadSceneAsync(savedSceneIndex);
-        if (operation == null)
-            Debug.LogError($"[SceneLoader] Could not load saved scene '{scenePath}'.", this);
+        SceneTransition.LoadScene(savedSceneIndex);
     }
 
     public void ResetDataAndBestTime()
@@ -120,12 +118,12 @@ public class SceneLoader : MonoBehaviour
         if (PlayerData_Manager.Instance != null)
             PlayerData_Manager.Instance.SaveGame();
 
-        SceneManager.LoadSceneAsync(mainMenuSceneIndex);
+        SceneTransition.LoadScene(mainMenuSceneIndex);
     }
 
     public void LoadSceneByIndex(int buildIndex)
     {
-        SceneManager.LoadSceneAsync(buildIndex);
+        SceneTransition.LoadScene(buildIndex);
     }
 
     public void QuitGame()

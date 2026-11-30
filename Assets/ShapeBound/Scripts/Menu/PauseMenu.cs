@@ -87,7 +87,7 @@ public class PauseMenu : MonoBehaviour
         }
         else
         {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(mainMenuSceneIndex);
+            SceneTransition.LoadScene(mainMenuSceneIndex);
         }
     }
 

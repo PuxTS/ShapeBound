@@ -106,6 +106,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 014e5e098c9381c4580a24c0ef6fb187, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WallBreaker
+  breakSound: {fileID: 8300000, guid: b4164ac7e02b6684dab2437c8fb42f51, type: 3}
+  breakVolume: 1
 --- !u!61 &7025871364072686238
 BoxCollider2D:
   m_ObjectHideFlags: 0

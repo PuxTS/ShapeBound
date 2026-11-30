@@ -81,6 +81,9 @@ public static class SaveSystem
             if (saveData.playerData.unlockedForms == null)
                 saveData.playerData.unlockedForms = new System.Collections.Generic.List<ShapeForm>();
 
+            if (saveData.playerData.brokenWallIds == null)
+                saveData.playerData.brokenWallIds = new System.Collections.Generic.List<string>();
+
             if (!saveData.playerData.hasBestTime)
                 saveData.playerData.bestTime = 0f;
 

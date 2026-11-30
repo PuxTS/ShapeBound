@@ -5,6 +5,7 @@ using UnityEngine;
 public class PlayerData
 {
     public List<ShapeForm> unlockedForms = new List<ShapeForm>();
+    public List<string> brokenWallIds = new List<string>();
 
     public Vector2 position;
     public bool hasSavedPosition;

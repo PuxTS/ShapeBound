@@ -51,6 +51,41 @@ public class PlayerData_Manager : MonoBehaviour
         playerData.hasSavedPosition = true;
     }
 
+    public bool IsWallBroken(string wallId)
+    {
+        return playerData != null &&
+               playerData.brokenWallIds != null &&
+               playerData.brokenWallIds.Contains(wallId);
+    }
+
+    public bool MarkWallBroken(string wallId)
+    {
+        if (string.IsNullOrWhiteSpace(wallId))
+        {
+            Debug.LogError("[PlayerData_Manager] Cannot save a broken wall without an ID.", this);
+            return false;
+        }
+
+        if (playerData == null)
+        {
+            Debug.LogError("[PlayerData_Manager] Cannot save a broken wall without player data.", this);
+            return false;
+        }
+
+        if (playerData.brokenWallIds == null)
+            playerData.brokenWallIds = new System.Collections.Generic.List<string>();
+
+        if (playerData.brokenWallIds.Contains(wallId))
+            return true;
+
+        playerData.brokenWallIds.Add(wallId);
+        if (SaveGame())
+            return true;
+
+        Debug.LogError($"[PlayerData_Manager] Failed to save broken wall '{wallId}'.", this);
+        return false;
+    }
+
     // Replaces the data wholesale, e.g. after loading a save
     public void LoadData(PlayerData loaded)
     {

@@ -54,6 +54,7 @@ GameObject:
   - component: {fileID: 7338026171838263539}
   - component: {fileID: 5871743937708203567}
   - component: {fileID: 7892862666969322687}
+  - component: {fileID: 2413579028461857334}
   - component: {fileID: 3846790716101025780}
   - component: {fileID: 6997589899255006505}
   - component: {fileID: 7343482902300507900}
@@ -300,6 +301,21 @@ MonoBehaviour:
   showAimLineForDebug: 0
   showArc: 1
   arcLength: 1
+--- !u!114 &2413579028461857334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1129246665590620135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f56fa8d482e4ed0b3927a93e147cc20, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAudioPlayer
+  audioData: {fileID: 11400000, guid: 15c104e03de832744b73c70fe066a8e2, type: 2}
+  walkingStepInterval: 0.35
+  pitchVariation: 0.08
 --- !u!50 &3846790716101025780
 Rigidbody2D:
   serializedVersion: 5

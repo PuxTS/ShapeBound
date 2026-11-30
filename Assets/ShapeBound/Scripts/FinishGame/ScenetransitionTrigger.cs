@@ -1,5 +1,5 @@
+using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // When the player walks into the trigger, it loads the scene.
 // Scenes must be listed in File > Build Settings.
@@ -29,17 +29,20 @@ public class SceneTransitionTrigger : MonoBehaviour
 
         hasTriggered = true;
 
-        AsyncOperation operation = useBuildIndex
-            ? SceneManager.LoadSceneAsync(buildIndex)
-            : SceneManager.LoadSceneAsync(sceneName);
+        PlayerData_Manager manager = PlayerData_Manager.Instance;
+        Action onLoaded = manager != null
+            ? () => manager.SaveGame()
+            : null;
 
-        if (operation == null)
+        bool loadStarted = useBuildIndex
+            ? SceneTransition.LoadScene(buildIndex, onLoaded)
+            : SceneTransition.LoadScene(sceneName, onLoaded);
+        if (!loadStarted)
         {
             hasTriggered = false;
             return;
         }
 
-        PlayerData_Manager manager = PlayerData_Manager.Instance;
         if (manager == null)
         {
             Debug.LogError("[SceneTransitionTrigger] No PlayerData_Manager found to save completion.", this);
@@ -47,6 +50,5 @@ public class SceneTransitionTrigger : MonoBehaviour
         }
 
         manager.RecordCompletionTime();
-        operation.completed += _ => manager.SaveGame();
     }
 }

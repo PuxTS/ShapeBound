@@ -1,8 +1,11 @@
 using UnityEngine;
 using TMPro;
 
+[RequireComponent(typeof(AudioSource))]
 public class NPCDialogue : MonoBehaviour
 {
+    private const float TriggerExitGracePeriod = 0.1f;
+
     [Header("UI References")]
     [SerializeField] private GameObject textPopupContainer;
     [SerializeField] private TMP_Text sharedTextComponent;
@@ -18,9 +21,13 @@ public class NPCDialogue : MonoBehaviour
     [Header("Input")]
     [SerializeField] private InputReader inputReader;
 
+    [Header("Dialogue Audio")]
+    [SerializeField] private AudioClip[] dialogueSounds = new AudioClip[0];
+
     [Header("Settings")]
     [SerializeField] private bool grantRewardOnlyOnce = true;
 
+    private AudioSource dialogueAudioSource;
     private int currentDialogueIndex = 0;
     private bool isPlayerInRange = false;
     private bool isDialogueActive = false;
@@ -30,9 +37,18 @@ public class NPCDialogue : MonoBehaviour
 
     private bool hasRevealedNpc = false;
     private bool hasReachedHideZone = false;
+    private float pendingExitTime = -1f;
 
     private void Awake()
     {
+        dialogueAudioSource = GetComponent<AudioSource>();
+        if (dialogueAudioSource == null)
+        {
+            dialogueAudioSource = gameObject.AddComponent<AudioSource>();
+            dialogueAudioSource.playOnAwake = false;
+            dialogueAudioSource.spatialBlend = 0f;
+        }
+
         if (npcObject == null)
         {
             Transform t = transform.Find("NPC");
@@ -52,6 +68,19 @@ public class NPCDialogue : MonoBehaviour
             textPopupContainer.SetActive(false);
         }
         EvaluateState();
+    }
+
+    private void Update()
+    {
+        if (pendingExitTime < 0f || Time.unscaledTime < pendingExitTime)
+            return;
+
+        pendingExitTime = -1f;
+        if (isPlayerInRange)
+            return;
+
+        playerInTrigger = null;
+        ResetDialogueState();
     }
 
     private void OnEnable()
@@ -160,13 +189,24 @@ public class NPCDialogue : MonoBehaviour
         if ((npcObject != null && npcObject.activeSelf) || (signObject != null && signObject.activeSelf))
         {
             PlayerController player = collision.GetComponentInParent<PlayerController>();
-            if (player != null)
+            if (player == null)
+                return;
+
+            if (player == playerInTrigger)
             {
-                playerInTrigger = player;
                 isPlayerInRange = true;
-                currentDialogueIndex = 0;
-                ShowDialogueUI();
+                pendingExitTime = -1f;
+                return;
             }
+
+            if (playerInTrigger != null)
+                ResetDialogueState();
+
+            playerInTrigger = player;
+            isPlayerInRange = true;
+            pendingExitTime = -1f;
+            currentDialogueIndex = 0;
+            ShowDialogueUI();
         }
     }
 
@@ -175,9 +215,18 @@ public class NPCDialogue : MonoBehaviour
         PlayerController player = collision.GetComponentInParent<PlayerController>();
         if (player != null && player == playerInTrigger)
         {
-            playerInTrigger = null;
             isPlayerInRange = false;
-            ResetDialogueState();
+            pendingExitTime = Time.unscaledTime + TriggerExitGracePeriod;
+        }
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        PlayerController player = collision.GetComponentInParent<PlayerController>();
+        if (player != null && player == playerInTrigger)
+        {
+            isPlayerInRange = true;
+            pendingExitTime = -1f;
         }
     }
 
@@ -247,6 +296,25 @@ public class NPCDialogue : MonoBehaviour
         if (sharedTextComponent != null && activeLines != null && currentDialogueIndex < activeLines.Length)
         {
             sharedTextComponent.text = activeLines[currentDialogueIndex];
+            if (!isUsingSign)
+                PlayDialogueSound();
+        }
+    }
+
+    private void PlayDialogueSound()
+    {
+        if (dialogueSounds == null || dialogueSounds.Length == 0)
+            return;
+
+        int startIndex = Random.Range(0, dialogueSounds.Length);
+        for (int i = 0; i < dialogueSounds.Length; i++)
+        {
+            AudioClip clip = dialogueSounds[(startIndex + i) % dialogueSounds.Length];
+            if (clip == null)
+                continue;
+
+            dialogueAudioSource.PlayOneShot(clip);
+            return;
         }
     }
 
